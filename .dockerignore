@@ -1,0 +1,9 @@
+.git
+web
+docs
+deploy
+test
+*.md
+*.db
+*.db-shm
+*.db-wal

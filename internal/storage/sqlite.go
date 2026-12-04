@@ -31,7 +31,7 @@ type sqliteStore struct {
 func NewSQLiteStore(path string) (Store, error) {
 	dsn := ":memory:"
 	if path != ":memory:" {
-		dsn = "file:" + (&url.URL{Path: path}).EscapedPath() + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)"
+		dsn = "file:" + (&url.URL{Path: path}).EscapedPath() + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)&_pragma=temp_store(MEMORY)&_pragma=cache_size(-8000)"
 	}
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
