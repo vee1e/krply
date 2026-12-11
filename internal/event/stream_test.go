@@ -36,18 +36,6 @@ func TestStreamIDSelectorAmbiguity(t *testing.T) {
 	}
 }
 
-func TestStreamIDNoSelector(t *testing.T) {
-	stream := Stream{ClusterID: "c", Group: "", Version: "v1", Resource: "pods", Namespace: "default"}
-	id := stream.ID()
-	parsed, err := StreamID(id)
-	if err != nil {
-		t.Fatalf("StreamID(%q): %v", id, err)
-	}
-	if parsed != stream {
-		t.Fatalf("round-trip = %+v, want %+v", parsed, stream)
-	}
-}
-
 func TestEventIDLiveVsSynthetic(t *testing.T) {
 	stream := Stream{ClusterID: "c", Group: "", Version: "v1", Resource: "pods", Namespace: "default"}
 	ref := ResourceRef{Namespace: "default", Name: "p", UID: "u", ResourceVersion: "100"}

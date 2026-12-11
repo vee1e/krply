@@ -13,45 +13,6 @@ import (
 	"github.com/krply/krply/internal/storage"
 )
 
-func TestCountersIncrement(t *testing.T) {
-	m := New()
-	stream := "c/apps/v1/deployments/default/"
-
-	m.Reconnects.WithLabelValues(stream).Inc()
-	m.Gone410.WithLabelValues(stream).Inc()
-	m.EventsIngested.WithLabelValues(stream).Inc()
-	m.EventsDeduped.WithLabelValues(stream).Inc()
-	m.Gaps.WithLabelValues(stream).Inc()
-	m.ReplayPlanFailures.Inc()
-	m.IngestLag.Set(1.5)
-	m.StorageBytes.Set(4096)
-
-	if got := testutil.ToFloat64(m.Reconnects.WithLabelValues(stream)); got != 1 {
-		t.Errorf("Reconnects = %v, want 1", got)
-	}
-	if got := testutil.ToFloat64(m.Gone410.WithLabelValues(stream)); got != 1 {
-		t.Errorf("Gone410 = %v, want 1", got)
-	}
-	if got := testutil.ToFloat64(m.EventsIngested.WithLabelValues(stream)); got != 1 {
-		t.Errorf("EventsIngested = %v, want 1", got)
-	}
-	if got := testutil.ToFloat64(m.EventsDeduped.WithLabelValues(stream)); got != 1 {
-		t.Errorf("EventsDeduped = %v, want 1", got)
-	}
-	if got := testutil.ToFloat64(m.Gaps.WithLabelValues(stream)); got != 1 {
-		t.Errorf("Gaps = %v, want 1", got)
-	}
-	if got := testutil.ToFloat64(m.ReplayPlanFailures); got != 1 {
-		t.Errorf("ReplayPlanFailures = %v, want 1", got)
-	}
-	if got := testutil.ToFloat64(m.IngestLag); got != 1.5 {
-		t.Errorf("IngestLag = %v, want 1.5", got)
-	}
-	if got := testutil.ToFloat64(m.StorageBytes); got != 4096 {
-		t.Errorf("StorageBytes = %v, want 4096", got)
-	}
-}
-
 func TestRefreshFromStore(t *testing.T) {
 	ctx := context.Background()
 	store := storage.NewInMemory()

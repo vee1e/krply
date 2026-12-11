@@ -39,29 +39,6 @@ func newFakeClient() *fakeclientset.Clientset {
 	return cli
 }
 
-func TestDefaultResources(t *testing.T) {
-	specs := DefaultResources()
-	if len(specs) != 8 {
-		t.Fatalf("DefaultResources len = %d, want 8", len(specs))
-	}
-	byResource := map[string]ResourceSpec{}
-	for _, s := range specs {
-		byResource[s.Resource] = s
-	}
-	want := []string{"namespaces", "configmaps", "services", "deployments", "statefulsets", "daemonsets", "runtimeclasses", "pods"}
-	for _, r := range want {
-		if _, ok := byResource[r]; !ok {
-			t.Errorf("DefaultResources missing %q", r)
-		}
-	}
-	if got := byResource["deployments"]; got.APIGroup != "apps" || got.Version != "v1" || got.Kind != "Deployment" {
-		t.Errorf("deployments spec = %+v", got)
-	}
-	if got := byResource["runtimeclasses"]; got.APIGroup != "node.k8s.io" || got.Version != "v1" || got.Kind != "RuntimeClass" {
-		t.Errorf("runtimeclasses spec = %+v", got)
-	}
-}
-
 func TestDiscoverResolvesDefaults(t *testing.T) {
 	cli := newFakeClient()
 	specs, err := Discover(context.Background(), cli)

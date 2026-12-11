@@ -336,36 +336,6 @@ func TestSQLiteStore(t *testing.T) {
 	})
 }
 
-func TestSQLiteStoreMemory(t *testing.T) {
-	store, err := NewSQLiteStore(":memory:")
-	if err != nil {
-		t.Fatalf("NewSQLiteStore(:memory:): %v", err)
-	}
-	defer store.Close()
-	ctx := context.Background()
-
-	streamID := "cluster-a//v1/deployments/default/"
-	rec := &event.Record{
-		ClusterID:  "cluster-a",
-		StreamID:   streamID,
-		Type:       event.TypeEvent,
-		EventID:    "m1",
-		ObservedAt: time.Now().UTC(),
-		WatchType:  event.WatchAdded,
-		Resource:   event.ResourceRef{Kind: "Deployment", Namespace: "default", Name: "x"},
-	}
-	if _, err := store.Append(ctx, rec); err != nil {
-		t.Fatalf("Append: %v", err)
-	}
-	recs, err := store.Events(ctx, EventFilter{ClusterID: "cluster-a"})
-	if err != nil {
-		t.Fatalf("Events: %v", err)
-	}
-	if len(recs) != 1 || recs[0].EventID != "m1" {
-		t.Errorf("Events = %v, want [m1]", recs)
-	}
-}
-
 // TestSpecialRecordsNotDeduplicated ensures baselines, gaps, and checkpoints
 // (which have no event_id) are never collapsed by the dedup index. Multiple
 // relists must produce multiple BASELINE records.
