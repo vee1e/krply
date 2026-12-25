@@ -41,6 +41,11 @@ func NewSQLiteStore(path string) (Store, error) {
 		// Each pooled connection to ":memory:" is its own database, so pin the
 		// pool to a single connection.
 		db.SetMaxOpenConns(1)
+	} else {
+		// Bound concurrent WAL reader connections so bursts reuse warm SQLite
+		// handles instead of spawning unbounded VMs and thrashing GOMEMLIMIT.
+		db.SetMaxOpenConns(8)
+		db.SetMaxIdleConns(8)
 	}
 	s := &sqliteStore{db: db}
 	if err := s.init(context.Background()); err != nil {
